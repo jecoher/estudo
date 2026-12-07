@@ -14,5 +14,3 @@ class Producto:
         self.categoria = self.categoria.strip().upper()
         self.subcategoria = self.subcategoria.strip().upper()
 
-r = Producto('cemento', 'sc', 'brutos','cementos' )
-print(r)
