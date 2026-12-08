@@ -1,4 +1,3 @@
-from app.core.database import Database
 from app.modules.productos.models.producto import Producto
 
 class ProductRepository:
@@ -6,6 +5,9 @@ class ProductRepository:
         self.basedatos = basedatos
 
     def crear(self, productocreando):
+        '''
+        >>> True: criacion creada correctamente
+        '''
         conn = None
         cursor = None
         try:
@@ -14,9 +16,10 @@ class ProductRepository:
             cursor.execute('''
                 INSERT INTO productos (nombre, unidad_medida , categoria , subcategoria) VALUES (?,?,?,?)''', 
                 (productocreando.nombre, productocreando.unidad_medida, productocreando.categoria, productocreando.subcategoria))
-            producto_id = cursor.lastrowid
-            productocreando.id = producto_id
+            id_producto = cursor.lastrowid
+            productocreando.id_producto = id_producto
             conn.commit()
+            return True
         finally:
             if cursor is not None:
                 cursor.close()
@@ -37,7 +40,7 @@ class ProductRepository:
                 SELECT id, nombre, unidad_medida, categoria, subcategoria 
                 FROM productos WHERE id = ?
             ''', (id_consultar,))
-            encontrado = cursor.fethcone()
+            encontrado = cursor.fetchone()
             if encontrado is not None:
                 cambio_a_objeto = Producto(encontrado[1], encontrado[2], encontrado[3], encontrado[4], encontrado[0])
                 return cambio_a_objeto
@@ -77,7 +80,8 @@ class ProductRepository:
     def actualizar(self, objeto_actualizar):
         '''
         Recibe un objeto con los datos que se van a actualizar
-        >>> False: no existe id indicado
+        >>> True: actualizacion hecha correctamente
+        >>> False: sin actualizaciones
         '''
         conn = None
         cursor = None
@@ -88,7 +92,7 @@ class ProductRepository:
                 UPDATE productos
                 SET nombre = ?, unidad_medida = ?, categoria = ?, subcategoria = ?
                 WHERE id = ?
-            ''', (objeto_actualizar.nombre, objeto_actualizar.unidad_medida, objeto_actualizar.categoria, objeto_actualizar.subcategoria, objeto_actualizar.id))
+            ''', (objeto_actualizar.nombre, objeto_actualizar.unidad_medida, objeto_actualizar.categoria, objeto_actualizar.subcategoria, objeto_actualizar.id_producto))
             if cursor.rowcount > 0:
                 conn.commit()
                 return True
@@ -122,4 +126,5 @@ class ProductRepository:
                 cursor.close()
             if conn is not None:
                 conn.close()
-        
+
+

@@ -6,7 +6,7 @@ class Producto:
     unidad_medida : str
     categoria: str
     subcategoria: str
-    id: int = None
+    id_producto: int = None
 
     def __post_init__(self):
         self.nombre = self.nombre.strip().upper()
